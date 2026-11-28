@@ -44,7 +44,9 @@ class CanvasRenderer {
     }
 
     this.drawFaceOreLabels(world.map, tileW, tileH);
+    this.drawForestWoodLabels(world.map, tileW, tileH);
     this.drawPortalDepotLabels(world.map, tileW, tileH);
+    this.drawKilnLabels(world, tileW, tileH);
     this.drawSmelterLabels(world, tileW, tileH);
   }
 
@@ -71,6 +73,71 @@ class CanvasRenderer {
         ctx.strokeText(text, cx, cy);
         ctx.fillStyle = ore > 0 ? '#fde68a' : '#71717a';
         ctx.fillText(text, cx, cy);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  drawForestWoodLabels(map, tileW, tileH) {
+    if (!map.hasForest) return;
+    const ctx = this.ctx;
+    const fontSize = Math.max(9, Math.round(Math.min(tileW, tileH) * 0.36));
+
+    ctx.save();
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(9, 9, 11, 0.9)';
+
+    for (const f of map.forests) {
+      const wood = map.getWoodAt(f.x, f.y);
+      const cx = f.x * tileW + tileW * 0.5;
+      const cy = f.y * tileH + tileH * 0.52;
+      const text = String(wood);
+
+      ctx.strokeText(text, cx, cy);
+      ctx.fillStyle = wood > 0 ? '#bbf7d0' : '#71717a';
+      ctx.fillText(text, cx, cy);
+    }
+
+    ctx.restore();
+  }
+
+  drawKilnLabels(world, tileW, tileH) {
+    const { map, economy } = world;
+    if (!map.hasKiln) return;
+
+    const ctx = this.ctx;
+    const fontSize = Math.max(8, Math.round(Math.min(tileW, tileH) * 0.32));
+
+    ctx.save();
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(9, 9, 11, 0.92)';
+
+    for (const k of map.kilns) {
+      const cx = k.x * tileW + tileW * 0.5;
+      const cy = k.y * tileH + tileH * 0.5;
+
+      const mainText = economy.kiln.active
+        ? `${Math.round((economy.kiln.progress / economy.kiln.duration) * 100)}%`
+        : `${economy.depots.kilnWood}/${economy.kiln.batchSize}D`;
+      const mainY = economy.depots.kilnCharcoal > 0 ? cy - tileH * 0.2 : cy;
+
+      ctx.strokeText(mainText, cx, mainY);
+      ctx.fillStyle = economy.kiln.active ? '#fb923c' : '#fde68a';
+      ctx.fillText(mainText, cx, mainY);
+
+      if (economy.depots.kilnCharcoal > 0) {
+        const charText = `${economy.depots.kilnCharcoal}U`;
+        const charY = cy + tileH * 0.24;
+        ctx.strokeText(charText, cx, charY);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(charText, cx, charY);
       }
     }
 
@@ -126,13 +193,17 @@ class CanvasRenderer {
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = 'rgba(9, 9, 11, 0.92)';
 
-    const mainText = economy.smelter.active
-      ? `${Math.round((economy.smelter.progress / economy.smelter.duration) * 100)}%`
-      : `${economy.depots.smelterConc}/${economy.smelter.batchSize}K`;
+    const showingCharcoalOnly =
+      map.hasKiln && !economy.smelter.active && economy.depots.smelterConc === 0 && economy.depots.smelterMetal === 0;
+    const mainText = showingCharcoalOnly
+      ? `${economy.depots.smelterCharcoal}/${TIMING.SMELTER_CHARCOAL_CAPACITY}U`
+      : (economy.smelter.active
+        ? `${Math.round((economy.smelter.progress / economy.smelter.duration) * 100)}%`
+        : `${economy.depots.smelterConc}/${economy.smelter.batchSize}K`);
     const mainY = economy.depots.smelterMetal > 0 ? cy - tileH * 0.22 : cy;
 
     ctx.strokeText(mainText, cx, mainY);
-    ctx.fillStyle = economy.smelter.active ? '#fb923c' : '#22d3ee';
+    ctx.fillStyle = showingCharcoalOnly ? '#cbd5e1' : (economy.smelter.active ? '#fb923c' : '#22d3ee');
     ctx.fillText(mainText, cx, mainY);
 
     if (economy.depots.smelterMetal > 0) {
@@ -235,6 +306,39 @@ class CanvasRenderer {
       ctx.beginPath();
       ctx.arc(px + tileW * 0.5, py + tileH * 0.52, Math.min(tileW, tileH) * 0.18, 0, Math.PI * 2);
       ctx.fill();
+    } else if (type === TILE.FOREST) {
+      // Les (ťažba dreva)
+      const hasWood = map.getWoodAt(x, y) > 0;
+      ctx.fillStyle = hasWood ? '#052e16' : '#1c1917';
+      ctx.fillRect(px, py, tileW + 0.5, tileH + 0.5);
+      if (hasWood) {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(px + tileW * 0.43, py + tileH * 0.62, tileW * 0.14, tileH * 0.26);
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.moveTo(px + tileW * 0.2, py + tileH * 0.65);
+        ctx.lineTo(px + tileW * 0.5, py + tileH * 0.15);
+        ctx.lineTo(px + tileW * 0.8, py + tileH * 0.65);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#57534e';
+        ctx.fillRect(px + tileW * 0.36, py + tileH * 0.65, tileW * 0.28, tileH * 0.18);
+      }
+    } else if (type === TILE.KILN) {
+      // Milier (vypaľovanie dreveného uhlia)
+      ctx.fillStyle = '#27272a';
+      ctx.fillRect(px, py, tileW + 0.5, tileH + 0.5);
+      ctx.fillStyle = '#52525b';
+      ctx.beginPath();
+      ctx.moveTo(px + tileW * 0.12, py + tileH * 0.84);
+      ctx.arc(px + tileW * 0.5, py + tileH * 0.84, tileW * 0.38, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(px + tileW * 0.5, py + tileH * 0.72, Math.min(tileW, tileH) * 0.14, 0, Math.PI * 2);
+      ctx.fill();
     } else if (type === TILE.HEAP) {
       // Halda hlušiny
       ctx.fillStyle = '#1c1917';
@@ -304,6 +408,8 @@ class CanvasRenderer {
         [CARGO.CONC]: '#22d3ee',
         [CARGO.RAW]: '#fbbf24',
         [CARGO.METAL]: '#e2e8f0',
+        [CARGO.WOOD]: '#b45309',
+        [CARGO.CHARCOAL]: '#334155',
         [CARGO.WASTE]: '#a8a29e'
       };
       ctx.fillStyle = cargoColors[worker.cargoType] || '#a8a29e';

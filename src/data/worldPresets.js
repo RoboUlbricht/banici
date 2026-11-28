@@ -148,5 +148,40 @@ const WORLD_PRESETS = [
       { type: 'stamper', id: 3, name: 'Tomáš', color: '#f472b6', x: 18, y: 8, energy: 94, hunger: 14, coins: 6 },
       { type: 'smelter', id: 4, name: 'Juraj', color: '#fb7185', x: 18, y: 8, energy: 92, hunger: 12, coins: 6 }
     ]
+  },
+  {
+    id: 'lesny-revir-s-milierom',
+    name: '5. Lesný revír s milierom',
+    subtitle: 'Ťažba dreva v lese, 3-dňové vypaľovanie uhlia v milieri, plnenie huty a obchod',
+    maxMineOre: 0,
+    maxForestWood: 36,
+    initialDepots: {
+      portalRawOre: 0,
+      portalWaste: 0,
+      stupaRawOre: 0,
+      stupaConc: 0,
+      smelterConc: 0,
+      smelterMetal: 0,
+      smelterCharcoal: 0,
+      kilnWood: 0,
+      kilnCharcoal: 0
+    },
+    layout: [
+      '11111111111111111111',
+      '10000000000000000001',
+      '10FF0000000000004001',
+      '10FF0000000000000001',
+      '10FF0000000000000001',
+      '10000066K6666H000001',
+      '10000000000006000001',
+      '10000000000006666501',
+      '10000000000000000001',
+      '10000000000000000001',
+      '10000000000000000001',
+      '11111111111111111111'
+    ],
+    workers: [
+      { type: 'lumberjack', id: 1, name: 'Ján', color: '#84cc16', x: 17, y: 7, energy: 94, hunger: 10, coins: 16 }
+    ]
   }
 ];

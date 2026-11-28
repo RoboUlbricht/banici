@@ -1,5 +1,5 @@
 /**
- * Ekonomika revíru – zásoba rudy v bani, medzisklady, stav huty a štatistiky.
+ * Ekonomika revíru – zásoba rudy v bani, medzisklady, stav huty, miliera a štatistiky.
  */
 class Economy {
   constructor(
@@ -11,6 +11,7 @@ class Economy {
     this.mineOreLeft = maxMineOre;
     this.depots = {};
     this.smelter = {};
+    this.kiln = {};
     this.stats = {};
     this.reset();
   }
@@ -30,6 +31,9 @@ class Economy {
       stupaConc: 0,
       smelterConc: 0,
       smelterMetal: 0,
+      smelterCharcoal: 0,
+      kilnWood: 0,
+      kilnCharcoal: 0,
       ...this.initialDepots
     };
     this.smelter = {
@@ -38,15 +42,23 @@ class Economy {
       duration: TIMING.SMELT_TICKS,
       batchSize: TIMING.SMELT_BATCH_SIZE
     };
+    this.kiln = {
+      active: false,
+      progress: 0,
+      duration: TIMING.KILN_BURN_TICKS,
+      batchSize: TIMING.KILN_BATCH_SIZE
+    };
     this.stats = {
       oreSold: 0,
       metalSold: 0,
+      charcoalSold: 0,
       wasteDumped: 0,
       coinsEarned: 0
     };
   }
 
   get oreReservePercent() {
+    if (this.maxMineOre <= 0) return 0;
     return Math.round((this.mineOreLeft / this.maxMineOre) * 100);
   }
 
@@ -94,6 +106,17 @@ class Economy {
     this.depots.smelterConc += amount;
   }
 
+  hasSmelterCharcoalSpace() {
+    return this.depots.smelterCharcoal < TIMING.SMELTER_CHARCOAL_CAPACITY;
+  }
+
+  depositCharcoalAtSmelter(amount) {
+    const free = Math.max(0, TIMING.SMELTER_CHARCOAL_CAPACITY - this.depots.smelterCharcoal);
+    const deposited = Math.min(amount, free);
+    this.depots.smelterCharcoal += deposited;
+    return deposited;
+  }
+
   canStartSmelting() {
     return !this.smelter.active && this.depots.smelterConc >= this.smelter.batchSize;
   }
@@ -124,6 +147,40 @@ class Economy {
     return take;
   }
 
+  depositWoodAtKiln(amount) {
+    this.depots.kilnWood += amount;
+  }
+
+  canStartKiln() {
+    return !this.kiln.active && this.depots.kilnWood >= this.kiln.batchSize;
+  }
+
+  startKiln() {
+    if (!this.canStartKiln()) return false;
+    this.depots.kilnWood -= this.kiln.batchSize;
+    this.kiln.active = true;
+    this.kiln.progress = 0;
+    return true;
+  }
+
+  advanceKiln() {
+    if (!this.kiln.active) return false;
+    this.kiln.progress++;
+    if (this.kiln.progress >= this.kiln.duration) {
+      this.kiln.active = false;
+      this.kiln.progress = 0;
+      this.depots.kilnCharcoal += TIMING.KILN_OUTPUT_CHARCOAL;
+      return true;
+    }
+    return false;
+  }
+
+  takeCharcoalFromKiln(maxAmount = 3) {
+    const take = Math.min(maxAmount, this.depots.kilnCharcoal);
+    this.depots.kilnCharcoal -= take;
+    return take;
+  }
+
   recordWasteDumped() {
     this.stats.wasteDumped++;
   }
@@ -146,6 +203,14 @@ class Economy {
   sellMetal(amount, workers) {
     const earned = amount * 15;
     this.stats.metalSold += amount;
+    this.stats.coinsEarned += earned;
+    this.distributeWage(earned, workers);
+    return earned;
+  }
+
+  sellCharcoal(amount, workers) {
+    const earned = amount * 10;
+    this.stats.charcoalSold += amount;
     this.stats.coinsEarned += earned;
     this.distributeWage(earned, workers);
     return earned;

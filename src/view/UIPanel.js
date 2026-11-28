@@ -6,9 +6,13 @@ class UIPanel {
     this.worldSubtitleEl = doc.getElementById('worldSubtitle');
     this.timeIconEl = doc.getElementById('timeIcon');
     this.clockTextEl = doc.getElementById('clockText');
+    this.reserveLabelEl = doc.getElementById('reserveLabel');
     this.oreReserveEl = doc.getElementById('oreReserveText');
     this.depotPortalEl = doc.getElementById('depotPortal');
     this.depotStupaEl = doc.getElementById('depotStupa');
+    this.kilnCardEl = doc.getElementById('kilnCard');
+    this.depotKilnEl = doc.getElementById('depotKiln');
+    this.kilnStatusEl = doc.getElementById('kilnStatus');
     this.smelterCardEl = doc.getElementById('smelterCard');
     this.depotSmelterEl = doc.getElementById('depotSmelter');
     this.smelterStatusEl = doc.getElementById('smelterStatus');
@@ -56,22 +60,60 @@ class UIPanel {
     this.clockTextEl.textContent =
       `Deň ${clock.day}, ${clock.formattedTime} (${clock.isNight ? 'Noc – oddych' : 'Denná zmena'})`;
 
-    this.oreReserveEl.textContent = `${economy.oreReservePercent}% (${economy.mineOreLeft} j.)`;
+    if (economy.maxMineOre === 0 && map.hasForest) {
+      const woodLeft = map.getTotalWoodLeft();
+      const maxWood = map.totalWood || 1;
+      const woodPct = Math.round((woodLeft / maxWood) * 100);
+      if (this.reserveLabelEl) this.reserveLabelEl.textContent = 'Zásoba dreva v lese:';
+      this.oreReserveEl.textContent = `${woodPct}% (${woodLeft} j.)`;
+    } else {
+      if (this.reserveLabelEl) this.reserveLabelEl.textContent = 'Zásoba rudy v bani:';
+      this.oreReserveEl.textContent = `${economy.oreReservePercent}% (${economy.mineOreLeft} j.)`;
+    }
 
     this.depotPortalEl.textContent = `${economy.depots.portalRawOre}R / ${economy.depots.portalWaste}H`;
     this.depotStupaEl.textContent = `${economy.depots.stupaRawOre}R → ${economy.depots.stupaConc}K`;
 
+    if (this.kilnCardEl) {
+      if (map.hasKiln) {
+        this.kilnCardEl.classList.remove('hidden');
+        this.depotKilnEl.textContent =
+          `${economy.depots.kilnWood}/${economy.kiln.batchSize}D → ${economy.depots.kilnCharcoal}U`;
+        this.kilnStatusEl.textContent = economy.kiln.active
+          ? `páli (${Math.round((economy.kiln.progress / economy.kiln.duration) * 100)}%)`
+          : 'drevo → uhlie';
+      } else {
+        this.kilnCardEl.classList.add('hidden');
+      }
+    }
+
     if (map.hasSmelter) {
       this.smelterCardEl.classList.remove('hidden');
-      this.depotSmelterEl.textContent =
-        `${economy.depots.smelterConc}/${economy.smelter.batchSize}K → ${economy.depots.smelterMetal}M`;
-      this.smelterStatusEl.textContent = economy.smelter.active
-        ? `taví (${economy.smelter.progress}/${economy.smelter.duration})`
-        : 'konc. → kov';
+      if (map.hasKiln && economy.maxMineOre === 0) {
+        this.depotSmelterEl.textContent =
+          `${economy.depots.smelterCharcoal}/${TIMING.SMELTER_CHARCOAL_CAPACITY}U`;
+        this.smelterStatusEl.textContent = 'zásoba uhlia';
+      } else {
+        this.depotSmelterEl.textContent =
+          `${economy.depots.smelterConc}/${economy.smelter.batchSize}K → ${economy.depots.smelterMetal}M`;
+        const baseStatus = economy.smelter.active
+          ? `taví (${economy.smelter.progress}/${economy.smelter.duration})`
+          : 'konc. → kov';
+        this.smelterStatusEl.textContent = map.hasKiln
+          ? `${baseStatus} • ${economy.depots.smelterCharcoal}/${TIMING.SMELTER_CHARCOAL_CAPACITY}U`
+          : baseStatus;
+      }
+    } else {
+      this.smelterCardEl.classList.add('hidden');
+    }
+
+    if (map.hasKiln && economy.maxMineOre === 0) {
+      this.statOreLabelEl.textContent = 'Predané uhlie';
+      this.statOreEl.textContent = `${economy.stats.charcoalSold} ks`;
+    } else if (map.hasSmelter) {
       this.statOreLabelEl.textContent = 'Predaný kov';
       this.statOreEl.textContent = `${economy.stats.metalSold} ks`;
     } else {
-      this.smelterCardEl.classList.add('hidden');
       this.statOreLabelEl.textContent = 'Predaný konc.';
       this.statOreEl.textContent = `${economy.stats.oreSold} voz.`;
     }

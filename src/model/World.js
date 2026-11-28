@@ -5,10 +5,15 @@ class World {
   constructor(preset = WORLD_PRESETS[0]) {
     this.preset = preset;
     this.clock = new SimulationClock();
-    this.map = new MineMap(preset.layout, preset.maxMineOre, {
-      raw: preset.initialDepots.portalRawOre,
-      waste: preset.initialDepots.portalWaste
-    });
+    this.map = new MineMap(
+      preset.layout,
+      preset.maxMineOre,
+      {
+        raw: preset.initialDepots.portalRawOre || 0,
+        waste: preset.initialDepots.portalWaste || 0
+      },
+      preset.maxForestWood || 0
+    );
     this.economy = new Economy(preset.maxMineOre, preset.initialDepots);
     this.workers = [];
     this.logs = [];
@@ -17,10 +22,15 @@ class World {
 
   loadPreset(preset) {
     this.preset = preset;
-    this.map.loadLayout(preset.layout, preset.maxMineOre, {
-      raw: preset.initialDepots.portalRawOre,
-      waste: preset.initialDepots.portalWaste
-    });
+    this.map.loadLayout(
+      preset.layout,
+      preset.maxMineOre,
+      {
+        raw: preset.initialDepots.portalRawOre || 0,
+        waste: preset.initialDepots.portalWaste || 0
+      },
+      preset.maxForestWood || 0
+    );
     this.economy.configure(preset.maxMineOre, preset.initialDepots);
     this.reset();
   }
@@ -35,6 +45,8 @@ class World {
         return new Stamper(spec);
       case 'smelter':
         return new Smelter(spec);
+      case 'lumberjack':
+        return new Lumberjack(spec);
       default:
         throw new Error(`Neznámy typ pracovníka: ${spec.type}`);
     }
@@ -64,6 +76,18 @@ class World {
         this.addLog('Všetka ruda v revíre bola vyťažená!');
       } else {
         this.addLog('Čelba je vyťažená, kopáč sa presúva do inej bane.');
+      }
+    }
+    return true;
+  }
+
+  extractWoodAt(x, y) {
+    if (!this.map.extractWoodAt(x, y)) return false;
+    if (this.map.getWoodAt(x, y) === 0) {
+      if (!this.map.hasForestWithWood()) {
+        this.addLog('Všetko drevo v lese bolo vyťažené!');
+      } else {
+        this.addLog('Políčko lesa je vyrúbané, drevorubač sa presúva ďalej.');
       }
     }
     return true;
@@ -100,6 +124,12 @@ class World {
     return finished;
   }
 
+  startKiln() {
+    if (!this.economy.startKiln()) return false;
+    this.addLog('Milier bol zapálený (vypaľovanie potrvá 3 dni).');
+    return true;
+  }
+
   dumpWasteAt(x, y) {
     this.economy.recordWasteDumped();
     const collapsed = this.map.dumpWasteAt(x, y);
@@ -110,6 +140,10 @@ class World {
 
   step() {
     this.clock.advance();
+
+    if (this.economy.advanceKiln()) {
+      this.addLog(`Milier dohorel (+${TIMING.KILN_OUTPUT_CHARCOAL} ks dreveného uhlia).`);
+    }
 
     for (const worker of this.workers) {
       worker.update(this);

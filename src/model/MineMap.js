@@ -1,25 +1,30 @@
 /**
- * Mapa banského revíru, zásoba rudy na čelbách, lokálne sklady pri ústiach štôlní, správa háld a BFS pathfinding.
+ * Mapa banského revíru, zásoby rudy na čelbách a dreva v lese, lokálne sklady pri ústiach štôlní, správa háld a BFS pathfinding.
  */
 class MineMap {
-  constructor(layout, totalOre = 0, initialPortalDepots = { raw: 0, waste: 0 }) {
+  constructor(layout, totalOre = 0, initialPortalDepots = { raw: 0, waste: 0 }, totalWood = 0) {
     this.layout = [];
     this.totalOre = totalOre;
+    this.totalWood = totalWood;
     this.initialPortalDepots = { ...initialPortalDepots };
     this.rows = 0;
     this.cols = 0;
     this.grid = [];
     this.heapLevels = [];
     this.oreLevels = [];
+    this.woodLevels = [];
     this.portalDepots = [];
     this.portals = [];
     this.smelters = [];
-    this.loadLayout(layout, totalOre, initialPortalDepots);
+    this.forests = [];
+    this.kilns = [];
+    this.loadLayout(layout, totalOre, initialPortalDepots, totalWood);
   }
 
-  loadLayout(layout, totalOre = this.totalOre, initialPortalDepots = this.initialPortalDepots) {
+  loadLayout(layout, totalOre = this.totalOre, initialPortalDepots = this.initialPortalDepots, totalWood = 0) {
     this.layout = layout;
     this.totalOre = totalOre;
+    this.totalWood = totalWood;
     this.initialPortalDepots = { ...initialPortalDepots };
     this.rows = layout.length;
     this.cols = layout[0].length;
@@ -27,27 +32,36 @@ class MineMap {
   }
 
   reset() {
+    const specialChars = new Set([TILE.WATER, TILE.SMELTER, TILE.FOREST, TILE.KILN]);
     this.grid = this.layout.map(row =>
-      row.split('').map(ch => (ch === TILE.WATER || ch === TILE.SMELTER ? ch : Number(ch)))
+      row.split('').map(ch => (specialChars.has(ch) ? ch : Number(ch)))
     );
     this.heapLevels = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
     this.oreLevels = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
+    this.woodLevels = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
     this.portalDepots = Array.from({ length: this.rows }, () => Array(this.cols).fill(null));
     this.portals = [];
     this.smelters = [];
+    this.forests = [];
+    this.kilns = [];
 
     const faces = [];
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) {
-        if (this.grid[y][x] === TILE.HEAP) {
+        const cell = this.grid[y][x];
+        if (cell === TILE.HEAP) {
           this.heapLevels[y][x] = 2;
-        } else if (this.grid[y][x] === TILE.FACE) {
+        } else if (cell === TILE.FACE) {
           faces.push([x, y]);
-        } else if (this.grid[y][x] === TILE.PORTAL) {
+        } else if (cell === TILE.PORTAL) {
           this.portalDepots[y][x] = { raw: 0, waste: 0 };
           this.portals.push({ x, y });
-        } else if (this.grid[y][x] === TILE.SMELTER) {
+        } else if (cell === TILE.SMELTER) {
           this.smelters.push({ x, y });
+        } else if (cell === TILE.FOREST) {
+          this.forests.push({ x, y });
+        } else if (cell === TILE.KILN) {
+          this.kilns.push({ x, y });
         }
       }
     }
@@ -57,6 +71,15 @@ class MineMap {
       let rem = this.totalOre % faces.length;
       for (const [fx, fy] of faces) {
         this.oreLevels[fy][fx] = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+      }
+    }
+
+    if (this.forests.length > 0 && this.totalWood > 0) {
+      const base = Math.floor(this.totalWood / this.forests.length);
+      let rem = this.totalWood % this.forests.length;
+      for (const f of this.forests) {
+        this.woodLevels[f.y][f.x] = base + (rem > 0 ? 1 : 0);
         if (rem > 0) rem--;
       }
     }
@@ -89,6 +112,24 @@ class MineMap {
     if (this.oreLevels[y][x] <= 0) return false;
     this.oreLevels[y][x]--;
     return true;
+  }
+
+  getWoodAt(x, y) {
+    return this.woodLevels[y][x];
+  }
+
+  extractWoodAt(x, y) {
+    if (this.woodLevels[y][x] <= 0) return false;
+    this.woodLevels[y][x]--;
+    return true;
+  }
+
+  hasForestWithWood() {
+    return this.forests.some(f => this.woodLevels[f.y][f.x] > 0);
+  }
+
+  getTotalWoodLeft() {
+    return this.forests.reduce((sum, f) => sum + this.woodLevels[f.y][f.x], 0);
   }
 
   getPortalDepotAt(x, y) {
@@ -136,6 +177,14 @@ class MineMap {
 
   get hasSmelter() {
     return this.smelters.length > 0;
+  }
+
+  get hasForest() {
+    return this.forests.length > 0;
+  }
+
+  get hasKiln() {
+    return this.kilns.length > 0;
   }
 
   isWalkable(x, y) {
