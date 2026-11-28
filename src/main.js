@@ -2,7 +2,11 @@
  * Vstupný bod aplikácie.
  */
 window.addEventListener('load', () => {
-  const world = new World(WORLD_PRESETS[0]);
+  const params = new URLSearchParams(window.location.search);
+  const requestedId = params.get('world');
+  const initialPreset = WORLD_PRESETS.find(p => p.id === requestedId) || WORLD_PRESETS[0];
+
+  const world = new World(initialPreset);
   const renderer = new CanvasRenderer(
     document.getElementById('simCanvas'),
     document.getElementById('canvasWrapper')

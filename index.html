@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banícky mikrosvet – Prehľad simulácií</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen p-3 sm:p-6 flex flex-col items-center">
+
+  <!-- Hlavná hlavička -->
+  <header class="w-full max-w-6xl mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-stone-900 border border-stone-800 p-4 rounded-xl shadow-lg">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-amber-400 tracking-tight">Banícky mikrosvet</h1>
+      <p class="text-xs sm:text-sm text-stone-400">2D objektová simulácia banských a lesných revírov v 5-minútových krokoch</p>
+    </div>
+
+    <nav class="flex flex-wrap items-center gap-2 text-sm">
+      <a href="index.html" class="px-3.5 py-2 bg-amber-600 text-stone-950 font-semibold rounded-lg shadow transition">
+        Úvod
+      </a>
+      <a href="banicky_mikrosvet.html" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium rounded-lg border border-stone-700 transition">
+        Simulácia
+      </a>
+      <a href="workers.html" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium rounded-lg border border-stone-700 transition">
+        Profesie
+      </a>
+    </nav>
+  </header>
+
+  <main class="w-full max-w-6xl flex flex-col gap-6">
+
+    <!-- Výber simulácie podľa sveta -->
+    <section class="bg-stone-900 border border-stone-800 rounded-xl p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400">Scenáre a mapy revírov</h2>
+          <p class="text-xs text-stone-500 mt-0.5">Vyberte si svet a spustite priamo jeho simuláciu</p>
+        </div>
+        <a href="workers.html" class="text-xs text-amber-400 hover:text-amber-300 font-medium">
+          Zobraziť detailný prehľad profesií →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <!-- Svet 1 -->
+        <a href="banicky_mikrosvet.html?world=mala-stolna" class="group bg-stone-950/80 hover:bg-stone-950 border border-stone-800 hover:border-amber-500/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition shadow">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-base font-bold text-amber-400 group-hover:text-amber-300">1. Malá štôlňa</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300">20×12</span>
+            </div>
+            <p class="text-xs text-stone-400 leading-relaxed">
+              Jednoduchá štôlňa s jednou čelbou, haldou, stupou a tromi baníkmi. Ideálna na sledovanie základného cyklu ťažby až po vyčerpanie bane.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-stone-800/80 flex items-center justify-between text-xs">
+            <span class="text-stone-400">3 pracovníci • 140 j. rudy</span>
+            <span class="px-2.5 py-1 rounded-md bg-amber-600/90 group-hover:bg-amber-500 text-stone-950 font-semibold transition">Spustiť</span>
+          </div>
+        </a>
+
+        <!-- Svet 2 -->
+        <a href="banicky_mikrosvet.html?world=spanodolinsky-revir" class="group bg-stone-950/80 hover:bg-stone-950 border border-stone-800 hover:border-amber-500/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition shadow">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-base font-bold text-amber-400 group-hover:text-amber-300">2. Špaňodolinský revír</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300">26×16</span>
+            </div>
+            <p class="text-xs text-stone-400 leading-relaxed">
+              Klasický revír s dvoma štôlňami a štyrmi čelbami. Kopáči sa po vyťažení jednej bane automaticky presúvajú do druhej.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-stone-800/80 flex items-center justify-between text-xs">
+            <span class="text-stone-400">5 pracovníkov • 240 j. rudy</span>
+            <span class="px-2.5 py-1 rounded-md bg-amber-600/90 group-hover:bg-amber-500 text-stone-950 font-semibold transition">Spustiť</span>
+          </div>
+        </a>
+
+        <!-- Svet 3 -->
+        <a href="banicky_mikrosvet.html?world=velky-bansky-komplex" class="group bg-stone-950/80 hover:bg-stone-950 border border-stone-800 hover:border-amber-500/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition shadow">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-base font-bold text-amber-400 group-hover:text-amber-300">3. Veľký banský komplex</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300">30×18</span>
+            </div>
+            <p class="text-xs text-stone-400 leading-relaxed">
+              Rozsiahly komplex troch štôlní so šiestimi čelbami, dvoma haldami, dvoma stupami, dvoma obchodmi a deviatimi pracovníkmi.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-stone-800/80 flex items-center justify-between text-xs">
+            <span class="text-stone-400">9 pracovníkov • 420 j. rudy</span>
+            <span class="px-2.5 py-1 rounded-md bg-amber-600/90 group-hover:bg-amber-500 text-stone-950 font-semibold transition">Spustiť</span>
+          </div>
+        </a>
+
+        <!-- Svet 4 -->
+        <a href="banicky_mikrosvet.html?world=revir-s-hutou" class="group bg-stone-950/80 hover:bg-stone-950 border border-stone-800 hover:border-amber-500/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition shadow">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-base font-bold text-amber-400 group-hover:text-amber-300">4. Revír s hutou</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300">22×14</span>
+            </div>
+            <p class="text-xs text-stone-400 leading-relaxed">
+              Jedna baňa so stupou a hutou. Stupník nosí koncentrát do huty a hutník ho počas 6 hodín taví na kov pre obchod.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-stone-800/80 flex items-center justify-between text-xs">
+            <span class="text-stone-400">4 pracovníci • 160 j. rudy</span>
+            <span class="px-2.5 py-1 rounded-md bg-amber-600/90 group-hover:bg-amber-500 text-stone-950 font-semibold transition">Spustiť</span>
+          </div>
+        </a>
+
+        <!-- Svet 5 -->
+        <a href="banicky_mikrosvet.html?world=lesny-revir-s-milierom" class="group bg-stone-950/80 hover:bg-stone-950 border border-stone-800 hover:border-amber-500/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition shadow">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-base font-bold text-amber-400 group-hover:text-amber-300">5. Lesný revír s milierom</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300">20×12</span>
+            </div>
+            <p class="text-xs text-stone-400 leading-relaxed">
+              Ťažba dreva v lese, 3-dňové vypaľovanie dreveného uhlia v milieri, naplnenie skladu huty a predaj prebytkov v obchode.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-stone-800/80 flex items-center justify-between text-xs">
+            <span class="text-stone-400">1 drevorubač • 36 j. dreva</span>
+            <span class="px-2.5 py-1 rounded-md bg-amber-600/90 group-hover:bg-amber-500 text-stone-950 font-semibold transition">Spustiť</span>
+          </div>
+        </a>
+
+        <!-- Svet 6 -->
+        <a href="banicky_mikrosvet.html?world=kompletny-revir" class="group bg-stone-950/80 hover:bg-stone-950 border border-stone-800 hover:border-amber-500/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition shadow">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-base font-bold text-amber-400 group-hover:text-amber-300">6. Kompletný banský revír</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300">26×16</span>
+            </div>
+            <p class="text-xs text-stone-400 leading-relaxed">
+              Prepojená ekonomika baní, lesa, stupy, miliera a huty, ktorá na tavenie kovu vyžaduje koncentrát aj drevené uhlie.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-stone-800/80 flex items-center justify-between text-xs">
+            <span class="text-stone-400">6 pracovníkov • 200 ruda / 80 drevo</span>
+            <span class="px-2.5 py-1 rounded-md bg-amber-600/90 group-hover:bg-amber-500 text-stone-950 font-semibold transition">Spustiť</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- Stručný prehľad profesií -->
+    <section class="bg-stone-900 border border-stone-800 rounded-xl p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400">Profesie v simulácii</h2>
+        <a href="workers.html" class="text-xs text-amber-400 hover:text-amber-300 font-medium">Podrobné popisy →</a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <a href="workers.html#digger" class="bg-stone-950/80 border border-stone-800 hover:border-stone-600 rounded-lg p-2.5 flex items-center gap-2.5 transition">
+          <img src="images/digger.jpg" alt="Kopáč" class="w-11 h-11 rounded-md object-cover border border-stone-700 shrink-0">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-stone-100 truncate">Kopáč</div>
+            <div class="text-[11px] text-stone-400 truncate">Ťažba na čelbe</div>
+          </div>
+        </a>
+        <a href="workers.html#hauler" class="bg-stone-950/80 border border-stone-800 hover:border-stone-600 rounded-lg p-2.5 flex items-center gap-2.5 transition">
+          <img src="images/hauler.jpg" alt="Behač" class="w-11 h-11 rounded-md object-cover border border-stone-700 shrink-0">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-stone-100 truncate">Behač</div>
+            <div class="text-[11px] text-stone-400 truncate">Preprava huntíkom</div>
+          </div>
+        </a>
+        <a href="workers.html#stamper" class="bg-stone-950/80 border border-stone-800 hover:border-stone-600 rounded-lg p-2.5 flex items-center gap-2.5 transition">
+          <img src="images/stamper.jpg" alt="Stupník" class="w-11 h-11 rounded-md object-cover border border-stone-700 shrink-0">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-stone-100 truncate">Stupník</div>
+            <div class="text-[11px] text-stone-400 truncate">Drvenie v stupe</div>
+          </div>
+        </a>
+        <a href="workers.html#smelter" class="bg-stone-950/80 border border-stone-800 hover:border-stone-600 rounded-lg p-2.5 flex items-center gap-2.5 transition">
+          <img src="images/smelter.jpg" alt="Hutník" class="w-11 h-11 rounded-md object-cover border border-stone-700 shrink-0">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-stone-100 truncate">Hutník</div>
+            <div class="text-[11px] text-stone-400 truncate">Tavenie kovu</div>
+          </div>
+        </a>
+        <a href="workers.html#lumberjack" class="bg-stone-950/80 border border-stone-800 hover:border-stone-600 rounded-lg p-2.5 flex items-center gap-2.5 transition">
+          <img src="images/lumberjack.jpg" alt="Drevorubač" class="w-11 h-11 rounded-md object-cover border border-stone-700 shrink-0">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-stone-100 truncate">Drevorubač</div>
+            <div class="text-[11px] text-stone-400 truncate">Les a milier</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banícky mikrosvet – Profesie v revíre</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen p-3 sm:p-6 flex flex-col items-center">
+
+  <!-- Hlavná hlavička -->
+  <header class="w-full max-w-6xl mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-stone-900 border border-stone-800 p-4 rounded-xl shadow-lg">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-amber-400 tracking-tight">Profesie v baníckom mikrosvete</h1>
+      <p class="text-xs sm:text-sm text-stone-400">Úlohy jednotlivých pracovníkov, ich pracoviská, časy výroby a materiálový tok</p>
+    </div>
+
+    <nav class="flex flex-wrap items-center gap-2 text-sm">
+      <a href="index.html" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium rounded-lg border border-stone-700 transition">
+        Úvod
+      </a>
+      <a href="banicky_mikrosvet.html" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium rounded-lg border border-stone-700 transition">
+        Simulácia
+      </a>
+      <a href="workers.html" class="px-3.5 py-2 bg-amber-600 text-stone-950 font-semibold rounded-lg shadow transition">
+        Profesie
+      </a>
+    </nav>
+  </header>
+
+  <main class="w-full max-w-6xl flex flex-col gap-5">
+
+    <!-- Spoločné pravidlá života -->
+    <section class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Spoločný denný režim pracovníkov</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-stone-300">
+        <div class="bg-stone-950/80 border border-stone-800 rounded-lg p-3">
+          <div class="font-semibold text-amber-400 mb-1">Časová mierka a pohyb</div>
+          <p class="text-stone-400">1 tick simulácie = <strong class="text-stone-200">5 minút</strong>. Chôdza posúva pracovníka o 1 políčko za tick najkratšou cestou (BFS).</p>
+        </div>
+        <div class="bg-stone-950/80 border border-stone-800 rounded-lg p-3">
+          <div class="font-semibold text-amber-400 mb-1">Denná zmena a nocľah</div>
+          <p class="text-stone-400">Práca prebieha od <strong class="text-stone-200">06:00 do 20:00</strong>. V noci alebo pri poklese energie pod 18 % idú spať do baníckeho domu.</p>
+        </div>
+        <div class="bg-stone-950/80 border border-stone-800 rounded-lg p-3">
+          <div class="font-semibold text-amber-400 mb-1">Strava a mzda</div>
+          <p class="text-stone-400">Pri hlade nad 68 % si v obchode kúpia jedlo za <strong class="text-stone-200">2 groše</strong> (trvá 2 ticky). Zárobok z predaja sa delí medzi celú partiu.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Karty profesií -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <!-- Kopáč -->
+      <article id="digger" class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg flex flex-col sm:flex-row gap-4">
+        <img src="images/digger.jpg" alt="Kopáč" class="w-full sm:w-40 h-48 sm:h-auto rounded-lg object-cover border border-stone-700 shrink-0">
+        <div class="flex flex-col justify-between gap-2 flex-1">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full inline-block border border-black" style="background:#f97316"></span>
+                <h3 class="text-lg font-bold text-stone-100">Kopáč</h3>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300 font-mono">Digger</span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed mb-3">
+              Pracuje v podzemí na rudnej čelbe. Každú jednotku rubaniny dobýja 10–12 tickov (50–60 minút) s rovnakou šancou na hrubú rudu alebo hlušinu. Po naplnení fúrika (3 ks) vyvezie náklad k ústiu štôlne. Ak sa jedna čelba vyťaží, automaticky prejde do ďalšej bane s rudou.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] bg-stone-950/80 border border-stone-800 rounded-lg p-2.5">
+            <div><span class="text-stone-500">Pracovisko:</span> <span class="text-stone-200">Čelba → Ústie štôlne</span></div>
+            <div><span class="text-stone-500">Trvanie ťažby:</span> <span class="text-stone-200">10–12 tickov</span></div>
+            <div><span class="text-stone-500">Náklad:</span> <span class="text-stone-200">Hrubá ruda, Hlušina</span></div>
+            <div><span class="text-stone-500">Kapacita:</span> <span class="text-stone-200">3 ks</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Behač -->
+      <article id="hauler" class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg flex flex-col sm:flex-row gap-4">
+        <img src="images/hauler.jpg" alt="Behač" class="w-full sm:w-40 h-48 sm:h-auto rounded-lg object-cover border border-stone-700 shrink-0">
+        <div class="flex flex-col justify-between gap-2 flex-1">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full inline-block border border-black" style="background:#f8fafc"></span>
+                <h3 class="text-lg font-bold text-stone-100">Behač</h3>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300 font-mono">Hauler</span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed mb-3">
+              Zabezpečuje povrchovú prepravu huntíkom medzi konkrétnymi ústiami štôlní a budovami. Odváža hlušinu na haldu (kde sa pri preplnení môže zosypať na susedné políčko) a hrubú rudu do stupy. Vo svetoch bez huty vozí koncentrát zo stupy do výkupne.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] bg-stone-950/80 border border-stone-800 rounded-lg p-2.5">
+            <div><span class="text-stone-500">Trasa:</span> <span class="text-stone-200">Štôlňa → Halda / Stupa</span></div>
+            <div><span class="text-stone-500">Predaj (bez huty):</span> <span class="text-stone-200">Koncentrát (5 gr./voz.)</span></div>
+            <div><span class="text-stone-500">Náklad:</span> <span class="text-stone-200">Hlušina, Ruda, Konc.</span></div>
+            <div><span class="text-stone-500">Kapacita:</span> <span class="text-stone-200">3 ks</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Stupník -->
+      <article id="stamper" class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg flex flex-col sm:flex-row gap-4">
+        <img src="images/stamper.jpg" alt="Stupník" class="w-full sm:w-40 h-48 sm:h-auto rounded-lg object-cover border border-stone-700 shrink-0">
+        <div class="flex flex-col justify-between gap-2 flex-1">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full inline-block border border-black" style="background:#c084fc"></span>
+                <h3 class="text-lg font-bold text-stone-100">Stupník</h3>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300 font-mono">Stamper</span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed mb-3">
+              Obsluhuje vodnú stupu pri horskom potoku. Hrubú rudu drví tĺkom na koncentrát (šlich), pričom jedna dávka trvá 4 ticky (20 minút). Ak sa v krajine nachádza huta, vydrvený koncentrát osobne prenáša do huty.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] bg-stone-950/80 border border-stone-800 rounded-lg p-2.5">
+            <div><span class="text-stone-500">Pracovisko:</span> <span class="text-stone-200">Stupa (→ Huta)</span></div>
+            <div><span class="text-stone-500">Trvanie drvenia:</span> <span class="text-stone-200">4 ticky (20 min)</span></div>
+            <div><span class="text-stone-500">Premena:</span> <span class="text-stone-200">1 ruda → 1 konc.</span></div>
+            <div><span class="text-stone-500">Prenos do huty:</span> <span class="text-stone-200">až 3 ks konc.</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Hutník -->
+      <article id="smelter" class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg flex flex-col sm:flex-row gap-4">
+        <img src="images/smelter.jpg" alt="Hutník" class="w-full sm:w-40 h-48 sm:h-auto rounded-lg object-cover border border-stone-700 shrink-0">
+        <div class="flex flex-col justify-between gap-2 flex-1">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full inline-block border border-black" style="background:#ef4444"></span>
+                <h3 class="text-lg font-bold text-stone-100">Hutník</h3>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300 font-mono">Smelter</span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed mb-3">
+              Stará sa o taviacu pec v hute. Tavbu spustí až po nazbieraní dávky 6 ks koncentrátu (a vo svetoch s milierom aj 2 ks dreveného uhlia). Tavenie trvá 6 hodín (72 tickov) a vyprodukuje 3 ks čistého kovu, ktorý hutník odnesie do obchodu.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] bg-stone-950/80 border border-stone-800 rounded-lg p-2.5">
+            <div><span class="text-stone-500">Pracovisko:</span> <span class="text-stone-200">Huta → Obchod</span></div>
+            <div><span class="text-stone-500">Trvanie tavby:</span> <span class="text-stone-200">72 tickov (6 hod)</span></div>
+            <div><span class="text-stone-500">Vstup:</span> <span class="text-stone-200">6 konc. (+ 2 uhlie)</span></div>
+            <div><span class="text-stone-500">Výstup:</span> <span class="text-stone-200">3 ks kovu (15 gr./ks)</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Drevorubač -->
+      <article id="lumberjack" class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg flex flex-col sm:flex-row gap-4 md:col-span-2">
+        <img src="images/lumberjack.jpg" alt="Drevorubač" class="w-full sm:w-48 h-48 sm:h-auto rounded-lg object-cover border border-stone-700 shrink-0">
+        <div class="flex flex-col justify-between gap-2 flex-1">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full inline-block border border-black" style="background:#22c55e"></span>
+                <h3 class="text-lg font-bold text-stone-100">Drevorubač</h3>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-stone-300 font-mono">Lumberjack</span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed mb-3">
+              Rúbe stromy v lese (8–10 tickov na 1 ks dreva) a nosí drevo do miliera. Po naplnení dávky 6 ks dreva milier zapáli a počas 3 dní (864 tickov) ho vypaľuje na 4 ks dreveného uhlia. Hotové uhlie prednostne dopĺňa do huty (kapacita 6 ks); ak je huta plná alebo vo svete chýba, predáva uhlie v obchode.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-stone-950/80 border border-stone-800 rounded-lg p-2.5">
+            <div><span class="text-stone-500">Pracovisko:</span> <span class="text-stone-200">Les → Milier → Huta/Obchod</span></div>
+            <div><span class="text-stone-500">Ťažba dreva:</span> <span class="text-stone-200">8–10 tickov</span></div>
+            <div><span class="text-stone-500">Vypaľovanie:</span> <span class="text-stone-200">864 tickov (3 dni)</span></div>
+            <div><span class="text-stone-500">Výstup a cena:</span> <span class="text-stone-200">6 dreva → 4 uhlia (10 gr./ks)</span></div>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+</body>
+</html>
