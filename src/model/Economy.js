@@ -117,13 +117,22 @@ class Economy {
     return deposited;
   }
 
-  canStartSmelting() {
-    return !this.smelter.active && this.depots.smelterConc >= this.smelter.batchSize;
+  canStartSmelting(requiresCharcoal = false) {
+    if (this.smelter.active || this.depots.smelterConc < this.smelter.batchSize) {
+      return false;
+    }
+    if (requiresCharcoal && this.depots.smelterCharcoal < TIMING.SMELT_CHARCOAL_COST) {
+      return false;
+    }
+    return true;
   }
 
-  startSmelting() {
-    if (!this.canStartSmelting()) return false;
+  startSmelting(requiresCharcoal = false) {
+    if (!this.canStartSmelting(requiresCharcoal)) return false;
     this.depots.smelterConc -= this.smelter.batchSize;
+    if (requiresCharcoal) {
+      this.depots.smelterCharcoal -= TIMING.SMELT_CHARCOAL_COST;
+    }
     this.smelter.active = true;
     this.smelter.progress = 0;
     return true;

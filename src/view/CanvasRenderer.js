@@ -194,13 +194,17 @@ class CanvasRenderer {
     ctx.strokeStyle = 'rgba(9, 9, 11, 0.92)';
 
     const showingCharcoalOnly =
-      map.hasKiln && !economy.smelter.active && economy.depots.smelterConc === 0 && economy.depots.smelterMetal === 0;
+      map.hasKiln && economy.maxMineOre === 0 && !economy.smelter.active && economy.depots.smelterConc === 0 && economy.depots.smelterMetal === 0;
+    const showBottomCharcoal =
+      economy.depots.smelterMetal === 0 && map.hasKiln && economy.maxMineOre > 0;
+    const hasBottomRow = economy.depots.smelterMetal > 0 || showBottomCharcoal;
+
     const mainText = showingCharcoalOnly
       ? `${economy.depots.smelterCharcoal}/${TIMING.SMELTER_CHARCOAL_CAPACITY}U`
       : (economy.smelter.active
         ? `${Math.round((economy.smelter.progress / economy.smelter.duration) * 100)}%`
         : `${economy.depots.smelterConc}/${economy.smelter.batchSize}K`);
-    const mainY = economy.depots.smelterMetal > 0 ? cy - tileH * 0.22 : cy;
+    const mainY = hasBottomRow ? cy - tileH * 0.22 : cy;
 
     ctx.strokeText(mainText, cx, mainY);
     ctx.fillStyle = showingCharcoalOnly ? '#cbd5e1' : (economy.smelter.active ? '#fb923c' : '#22d3ee');
@@ -212,6 +216,12 @@ class CanvasRenderer {
       ctx.strokeText(metalText, cx, metalY);
       ctx.fillStyle = '#e2e8f0';
       ctx.fillText(metalText, cx, metalY);
+    } else if (showBottomCharcoal) {
+      const charText = `${economy.depots.smelterCharcoal}/${TIMING.SMELTER_CHARCOAL_CAPACITY}U`;
+      const charY = cy + tileH * 0.24;
+      ctx.strokeText(charText, cx, charY);
+      ctx.fillStyle = economy.depots.smelterCharcoal >= TIMING.SMELT_CHARCOAL_COST ? '#cbd5e1' : '#f87171';
+      ctx.fillText(charText, cx, charY);
     }
 
     ctx.restore();

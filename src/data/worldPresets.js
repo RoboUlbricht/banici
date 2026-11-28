@@ -183,5 +183,49 @@ const WORLD_PRESETS = [
     workers: [
       { type: 'lumberjack', id: 1, name: 'Ján', color: '#84cc16', x: 17, y: 7, energy: 94, hunger: 10, coins: 16 }
     ]
+  },
+  {
+    id: 'kompletny-revir',
+    name: '6. Kompletný banský revír',
+    subtitle: 'Bane, les, milier, stupa a huta vyžadujúca koncentrát aj drevené uhlie',
+    maxMineOre: 200,
+    maxForestWood: 80,
+    initialDepots: {
+      portalRawOre: 2,
+      portalWaste: 2,
+      stupaRawOre: 2,
+      stupaConc: 0,
+      smelterConc: 0,
+      smelterMetal: 0,
+      smelterCharcoal: 2,
+      kilnWood: 0,
+      kilnCharcoal: 0
+    },
+    layout: [
+      '11111111111111111111111111',
+      '11277711100000W00000000011',
+      '11111711000000W00000000001',
+      '11277786666666666664000001',
+      '11111110000000W00000000001',
+      '11000000033000W00000000001',
+      '110000000330009666H0000001',
+      '11111100000000W00000000001',
+      '11277866666666666666665001',
+      '11111710000000W00060000001',
+      '11277710000000W00060000001',
+      '11111110000000W000K0000001',
+      '10000000000000W00066FFFF01',
+      '10000000000000W00000FFFF01',
+      '11000000000000W00000000011',
+      '11111111111111111111111111'
+    ],
+    workers: [
+      { type: 'digger', id: 1, name: 'Jozef', color: '#38bdf8', x: 22, y: 8, energy: 92, hunger: 12, coins: 6 },
+      { type: 'digger', id: 2, name: 'Matej', color: '#60a5fa', x: 22, y: 8, energy: 88, hunger: 18, coins: 5 },
+      { type: 'hauler', id: 3, name: 'Ondrej', color: '#4ade80', x: 22, y: 8, energy: 95, hunger: 15, coins: 5 },
+      { type: 'stamper', id: 4, name: 'Tomáš', color: '#f472b6', x: 22, y: 8, energy: 94, hunger: 14, coins: 6 },
+      { type: 'smelter', id: 5, name: 'Juraj', color: '#fb7185', x: 22, y: 8, energy: 92, hunger: 12, coins: 6 },
+      { type: 'lumberjack', id: 6, name: 'Ján', color: '#84cc16', x: 22, y: 8, energy: 94, hunger: 10, coins: 14 }
+    ]
   }
 ];

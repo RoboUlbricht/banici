@@ -42,7 +42,8 @@ class Smelter extends Worker {
         return;
       }
 
-      if (world.economy.canStartSmelting()) {
+      const requiresCharcoal = world.map.hasKiln;
+      if (world.economy.canStartSmelting(requiresCharcoal)) {
         world.startSmelting();
         this.state = 'smelting';
         this.action = 'Zapálil pec v hute';
@@ -50,8 +51,16 @@ class Smelter extends Worker {
       }
 
       this.state = 'idle';
-      const { smelterConc } = world.economy.depots;
-      this.action = `Čaká na koncentrát (${smelterConc}/${world.economy.smelter.batchSize})`;
+      const { smelterConc, smelterCharcoal } = world.economy.depots;
+      if (
+        requiresCharcoal &&
+        smelterConc >= world.economy.smelter.batchSize &&
+        smelterCharcoal < TIMING.SMELT_CHARCOAL_COST
+      ) {
+        this.action = `Čaká na uhlie (${smelterCharcoal}/${TIMING.SMELT_CHARCOAL_COST})`;
+      } else {
+        this.action = `Čaká na koncentrát (${smelterConc}/${world.economy.smelter.batchSize})`;
+      }
       return;
     }
 

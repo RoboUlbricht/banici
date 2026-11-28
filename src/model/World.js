@@ -111,7 +111,7 @@ class World {
   }
 
   startSmelting() {
-    if (!this.economy.startSmelting()) return false;
+    if (!this.economy.startSmelting(this.map.hasKiln)) return false;
     this.addLog('Huta začala taviť dávku koncentrátu.');
     return true;
   }
