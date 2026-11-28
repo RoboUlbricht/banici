@@ -69,7 +69,7 @@
         </div>
 
         <!-- Schematická legenda pod mapou -->
-        <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-stone-300 px-1">
+        <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs text-stone-300 px-1">
           <div class="flex items-center gap-1.5 bg-stone-800/60 px-2 py-1.5 rounded-md">
             <span class="w-3 h-3 rounded-sm bg-stone-700 inline-block border border-amber-500"></span>
             <span>Štôlňa a čelba</span>
@@ -81,6 +81,10 @@
           <div class="flex items-center gap-1.5 bg-stone-800/60 px-2 py-1.5 rounded-md">
             <span class="w-3 h-3 rounded-sm bg-cyan-900 inline-block border border-cyan-400"></span>
             <span>Stupa (drviareň)</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-stone-800/60 px-2 py-1.5 rounded-md">
+            <span class="w-3 h-3 rounded-sm bg-red-950 inline-block border border-orange-500"></span>
+            <span>Huta (taviareň)</span>
           </div>
           <div class="flex items-center gap-1.5 bg-stone-800/60 px-2 py-1.5 rounded-md">
             <span class="w-3 h-3 rounded-sm bg-yellow-700 inline-block border border-yellow-400"></span>
@@ -96,7 +100,7 @@
       <!-- Ekonomika a zásobníky v reťazci -->
       <div class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg">
         <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Materiálový tok a sklady</h2>
-        <div class="grid grid-cols-3 gap-2 text-center mb-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center mb-2">
           <div class="bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
             <div class="text-[11px] text-stone-400">Pri štôlni</div>
             <div id="depotPortal" class="text-sm font-bold text-stone-200 mt-0.5">0R / 0H</div>
@@ -107,8 +111,13 @@
             <div id="depotStupa" class="text-sm font-bold text-cyan-300 mt-0.5">0R → 0K</div>
             <div class="text-[10px] text-stone-500">ruda → konc.</div>
           </div>
+          <div id="smelterCard" class="hidden bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
+            <div class="text-[11px] text-stone-400">V hute</div>
+            <div id="depotSmelter" class="text-sm font-bold text-orange-400 mt-0.5">0/6K → 0M</div>
+            <div id="smelterStatus" class="text-[10px] text-stone-500">konc. → kov</div>
+          </div>
           <div class="bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
-            <div class="text-[11px] text-stone-400">Predaný konc.</div>
+            <div id="statOreLabel" class="text-[11px] text-stone-400">Predaný konc.</div>
             <div id="statOre" class="text-sm font-bold text-amber-400 mt-0.5">0 voz.</div>
             <div id="statCoins" class="text-[10px] text-emerald-400">0 gr.</div>
           </div>
@@ -139,6 +148,7 @@
   <script src="src/model/workers/Digger.js"></script>
   <script src="src/model/workers/Hauler.js"></script>
   <script src="src/model/workers/Stamper.js"></script>
+  <script src="src/model/workers/Smelter.js"></script>
   <script src="src/model/World.js"></script>
   <script src="src/view/CanvasRenderer.js"></script>
   <script src="src/view/UIPanel.js"></script>

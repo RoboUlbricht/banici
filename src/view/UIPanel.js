@@ -9,6 +9,10 @@ class UIPanel {
     this.oreReserveEl = doc.getElementById('oreReserveText');
     this.depotPortalEl = doc.getElementById('depotPortal');
     this.depotStupaEl = doc.getElementById('depotStupa');
+    this.smelterCardEl = doc.getElementById('smelterCard');
+    this.depotSmelterEl = doc.getElementById('depotSmelter');
+    this.smelterStatusEl = doc.getElementById('smelterStatus');
+    this.statOreLabelEl = doc.getElementById('statOreLabel');
     this.statOreEl = doc.getElementById('statOre');
     this.statCoinsEl = doc.getElementById('statCoins');
     this.minersContainerEl = doc.getElementById('minersContainer');
@@ -16,7 +20,7 @@ class UIPanel {
   }
 
   render(world) {
-    const { clock, economy, workers, logs, preset } = world;
+    const { clock, economy, workers, logs, preset, map } = world;
 
     if (this.worldSubtitleEl && preset) {
       this.worldSubtitleEl.textContent = preset.subtitle;
@@ -30,7 +34,22 @@ class UIPanel {
 
     this.depotPortalEl.textContent = `${economy.depots.portalRawOre}R / ${economy.depots.portalWaste}H`;
     this.depotStupaEl.textContent = `${economy.depots.stupaRawOre}R → ${economy.depots.stupaConc}K`;
-    this.statOreEl.textContent = `${economy.stats.oreSold} voz.`;
+
+    if (map.hasSmelter) {
+      this.smelterCardEl.classList.remove('hidden');
+      this.depotSmelterEl.textContent =
+        `${economy.depots.smelterConc}/${economy.smelter.batchSize}K → ${economy.depots.smelterMetal}M`;
+      this.smelterStatusEl.textContent = economy.smelter.active
+        ? `taví (${economy.smelter.progress}/${economy.smelter.duration})`
+        : 'konc. → kov';
+      this.statOreLabelEl.textContent = 'Predaný kov';
+      this.statOreEl.textContent = `${economy.stats.metalSold} ks`;
+    } else {
+      this.smelterCardEl.classList.add('hidden');
+      this.statOreLabelEl.textContent = 'Predaný konc.';
+      this.statOreEl.textContent = `${economy.stats.oreSold} voz.`;
+    }
+
     this.statCoinsEl.textContent = `${economy.stats.coinsEarned} gr.`;
 
     this.minersContainerEl.innerHTML = workers.map(w => `

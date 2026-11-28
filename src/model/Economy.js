@@ -1,5 +1,5 @@
 /**
- * Ekonomika revíru – zásoba rudy v bani, medzisklady a štatistiky.
+ * Ekonomika revíru – zásoba rudy v bani, medzisklady, stav huty a štatistiky.
  */
 class Economy {
   constructor(
@@ -10,6 +10,7 @@ class Economy {
     this.initialDepots = { ...initialDepots };
     this.mineOreLeft = maxMineOre;
     this.depots = {};
+    this.smelter = {};
     this.stats = {};
     this.reset();
   }
@@ -22,9 +23,24 @@ class Economy {
 
   reset() {
     this.mineOreLeft = this.maxMineOre;
-    this.depots = { ...this.initialDepots };
+    this.depots = {
+      portalRawOre: 0,
+      portalWaste: 0,
+      stupaRawOre: 0,
+      stupaConc: 0,
+      smelterConc: 0,
+      smelterMetal: 0,
+      ...this.initialDepots
+    };
+    this.smelter = {
+      active: false,
+      progress: 0,
+      duration: TIMING.SMELT_TICKS,
+      batchSize: TIMING.SMELT_BATCH_SIZE
+    };
     this.stats = {
       oreSold: 0,
+      metalSold: 0,
       wasteDumped: 0,
       coinsEarned: 0
     };
@@ -74,19 +90,64 @@ class Economy {
     return true;
   }
 
+  depositConcentrateAtSmelter(amount) {
+    this.depots.smelterConc += amount;
+  }
+
+  canStartSmelting() {
+    return !this.smelter.active && this.depots.smelterConc >= this.smelter.batchSize;
+  }
+
+  startSmelting() {
+    if (!this.canStartSmelting()) return false;
+    this.depots.smelterConc -= this.smelter.batchSize;
+    this.smelter.active = true;
+    this.smelter.progress = 0;
+    return true;
+  }
+
+  advanceSmelting() {
+    if (!this.smelter.active) return false;
+    this.smelter.progress++;
+    if (this.smelter.progress >= this.smelter.duration) {
+      this.smelter.active = false;
+      this.smelter.progress = 0;
+      this.depots.smelterMetal += TIMING.SMELT_OUTPUT_METAL;
+      return true;
+    }
+    return false;
+  }
+
+  takeMetalFromSmelter(maxAmount = 3) {
+    const take = Math.min(maxAmount, this.depots.smelterMetal);
+    this.depots.smelterMetal -= take;
+    return take;
+  }
+
   recordWasteDumped() {
     this.stats.wasteDumped++;
+  }
+
+  distributeWage(earned, workers) {
+    const share = Math.max(1, Math.floor(earned / workers.length));
+    workers.forEach(worker => {
+      worker.coins += share;
+    });
   }
 
   sellConcentrate(amount, workers) {
     const earned = amount * 5;
     this.stats.oreSold += amount;
     this.stats.coinsEarned += earned;
-    // Výťažok sa rozdelí ako mzda pre celú partiu
-    const share = Math.max(1, Math.floor(earned / workers.length));
-    workers.forEach(worker => {
-      worker.coins += share;
-    });
+    this.distributeWage(earned, workers);
+    return earned;
+  }
+
+  sellMetal(amount, workers) {
+    const earned = amount * 15;
+    this.stats.metalSold += amount;
+    this.stats.coinsEarned += earned;
+    this.distributeWage(earned, workers);
     return earned;
   }
 }

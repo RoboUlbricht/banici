@@ -25,7 +25,7 @@ class Hauler extends Worker {
 
     // Prázdny huntík -> vyberie najurgentnejšiu prepravu z konkrétneho skladu
     const { stupaConc, portalWaste, portalRawOre } = world.economy.depots;
-    if (stupaConc >= 2) {
+    if (!world.map.hasSmelter && stupaConc >= 2) {
       return { targetType: TILE.STUPA, moveLabel: 'Ide po koncentrát do stupy' };
     }
 
@@ -94,7 +94,7 @@ class Hauler extends Worker {
         world.economy.depositRawOreAtStupa(this.cargoAmt);
         this.clearCargo();
         this.action = 'Zložil rudu v stupe';
-      } else if (!this.hasCargo && world.economy.depots.stupaConc >= 2) {
+      } else if (!world.map.hasSmelter && !this.hasCargo && world.economy.depots.stupaConc >= 2) {
         const take = world.economy.takeConcentrateFromStupa(3);
         this.setCargo(CARGO.CONC, take);
         this.action = 'Naložil koncentrát';

@@ -45,6 +45,7 @@ class CanvasRenderer {
 
     this.drawFaceOreLabels(world.map, tileW, tileH);
     this.drawPortalDepotLabels(world.map, tileW, tileH);
+    this.drawSmelterLabels(world, tileW, tileH);
   }
 
   drawFaceOreLabels(map, tileW, tileH) {
@@ -102,6 +103,44 @@ class CanvasRenderer {
       ctx.strokeText(wasteText, cx, bottomY);
       ctx.fillStyle = depot.waste > 0 ? '#d6d3d1' : '#52525b';
       ctx.fillText(wasteText, cx, bottomY);
+    }
+
+    ctx.restore();
+  }
+
+  drawSmelterLabels(world, tileW, tileH) {
+    const { map, economy } = world;
+    if (!map.hasSmelter) return;
+
+    const ctx = this.ctx;
+    const avgX = map.smelters.reduce((sum, s) => sum + s.x, 0) / map.smelters.length;
+    const avgY = map.smelters.reduce((sum, s) => sum + s.y, 0) / map.smelters.length;
+    const cx = (avgX + 0.5) * tileW;
+    const cy = (avgY + 0.5) * tileH;
+    const fontSize = Math.max(9, Math.round(Math.min(tileW, tileH) * 0.36));
+
+    ctx.save();
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(9, 9, 11, 0.92)';
+
+    const mainText = economy.smelter.active
+      ? `${Math.round((economy.smelter.progress / economy.smelter.duration) * 100)}%`
+      : `${economy.depots.smelterConc}/${economy.smelter.batchSize}K`;
+    const mainY = economy.depots.smelterMetal > 0 ? cy - tileH * 0.22 : cy;
+
+    ctx.strokeText(mainText, cx, mainY);
+    ctx.fillStyle = economy.smelter.active ? '#fb923c' : '#22d3ee';
+    ctx.fillText(mainText, cx, mainY);
+
+    if (economy.depots.smelterMetal > 0) {
+      const metalText = `${economy.depots.smelterMetal}M`;
+      const metalY = cy + tileH * 0.24;
+      ctx.strokeText(metalText, cx, metalY);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(metalText, cx, metalY);
     }
 
     ctx.restore();
@@ -185,6 +224,17 @@ class CanvasRenderer {
       ctx.strokeRect(px + tileW * 0.15, py + tileH * 0.15, tileW * 0.7, tileH * 0.7);
       ctx.fillStyle = '#cffafe';
       ctx.fillRect(px + tileW * 0.42, py + tileH * 0.25, tileW * 0.16, tileH * 0.5);
+    } else if (type === TILE.SMELTER) {
+      // Huta (taviareň kovu)
+      ctx.fillStyle = '#450a0a';
+      ctx.fillRect(px, py, tileW + 0.5, tileH + 0.5);
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(px + tileW * 0.12, py + tileH * 0.12, tileW * 0.76, tileH * 0.76);
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.arc(px + tileW * 0.5, py + tileH * 0.52, Math.min(tileW, tileH) * 0.18, 0, Math.PI * 2);
+      ctx.fill();
     } else if (type === TILE.HEAP) {
       // Halda hlušiny
       ctx.fillStyle = '#1c1917';
@@ -250,9 +300,13 @@ class CanvasRenderer {
 
     // Náklad (huntík / fúrik)
     if (worker.hasCargo) {
-      ctx.fillStyle =
-        worker.cargoType === CARGO.CONC ? '#22d3ee'
-          : (worker.cargoType === CARGO.RAW ? '#fbbf24' : '#a8a29e');
+      const cargoColors = {
+        [CARGO.CONC]: '#22d3ee',
+        [CARGO.RAW]: '#fbbf24',
+        [CARGO.METAL]: '#e2e8f0',
+        [CARGO.WASTE]: '#a8a29e'
+      };
+      ctx.fillStyle = cargoColors[worker.cargoType] || '#a8a29e';
       ctx.fillRect(cx + worker.dir * r * 0.45 - r * 0.3, cy - r * 0.1, r * 0.65, r * 0.65);
       ctx.strokeStyle = '#000';
       ctx.lineWidth = 1;

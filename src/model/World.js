@@ -33,6 +33,8 @@ class World {
         return new Hauler(spec);
       case 'stamper':
         return new Stamper(spec);
+      case 'smelter':
+        return new Smelter(spec);
       default:
         throw new Error(`Neznámy typ pracovníka: ${spec.type}`);
     }
@@ -82,6 +84,20 @@ class World {
     const take = this.map.takeRawOreFromPortal(x, y, maxAmount);
     this.economy.depots.portalRawOre -= take;
     return take;
+  }
+
+  startSmelting() {
+    if (!this.economy.startSmelting()) return false;
+    this.addLog('Huta začala taviť dávku koncentrátu.');
+    return true;
+  }
+
+  advanceSmelting() {
+    const finished = this.economy.advanceSmelting();
+    if (finished) {
+      this.addLog(`Huta dokončila tavbu (+${TIMING.SMELT_OUTPUT_METAL} ks kovu).`);
+    }
+    return finished;
   }
 
   dumpWasteAt(x, y) {

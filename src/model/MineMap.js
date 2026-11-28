@@ -13,6 +13,7 @@ class MineMap {
     this.oreLevels = [];
     this.portalDepots = [];
     this.portals = [];
+    this.smelters = [];
     this.loadLayout(layout, totalOre, initialPortalDepots);
   }
 
@@ -27,12 +28,13 @@ class MineMap {
 
   reset() {
     this.grid = this.layout.map(row =>
-      row.split('').map(ch => (ch === TILE.WATER ? TILE.WATER : Number(ch)))
+      row.split('').map(ch => (ch === TILE.WATER || ch === TILE.SMELTER ? ch : Number(ch)))
     );
     this.heapLevels = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
     this.oreLevels = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
     this.portalDepots = Array.from({ length: this.rows }, () => Array(this.cols).fill(null));
     this.portals = [];
+    this.smelters = [];
 
     const faces = [];
     for (let y = 0; y < this.rows; y++) {
@@ -44,6 +46,8 @@ class MineMap {
         } else if (this.grid[y][x] === TILE.PORTAL) {
           this.portalDepots[y][x] = { raw: 0, waste: 0 };
           this.portals.push({ x, y });
+        } else if (this.grid[y][x] === TILE.SMELTER) {
+          this.smelters.push({ x, y });
         }
       }
     }
@@ -128,6 +132,10 @@ class MineMap {
       const d = this.portalDepots[p.y][p.x];
       return d.raw > 0 || d.waste > 0;
     });
+  }
+
+  get hasSmelter() {
+    return this.smelters.length > 0;
   }
 
   isWalkable(x, y) {

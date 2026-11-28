@@ -112,5 +112,41 @@ const WORLD_PRESETS = [
       { type: 'hauler', id: 8, name: 'Marek', color: '#22c55e', x: 25, y: 12, energy: 93, hunger: 14, coins: 5 },
       { type: 'stamper', id: 9, name: 'Lukáš', color: '#e879f9', x: 26, y: 12, energy: 90, hunger: 12, coins: 6 }
     ]
+  },
+  {
+    id: 'revir-s-hutou',
+    name: '4. Revír s hutou',
+    subtitle: 'Jedna baňa, drvenie v stupe, 6-hodinové tavenie kovu v hute a jeho predaj',
+    maxMineOre: 160,
+    initialDepots: {
+      portalRawOre: 2,
+      portalWaste: 2,
+      stupaRawOre: 2,
+      stupaConc: 0,
+      smelterConc: 0,
+      smelterMetal: 0
+    },
+    layout: [
+      '1111111111111111111111',
+      '1111100000W00000000011',
+      '1127786666666600044001',
+      '1111100000W00000044001',
+      '1100003300W00000000001',
+      '1100003309900000000001',
+      '1100000009966HH0000001',
+      '1000000000W00HH0000001',
+      '1000000000666666665501',
+      '1000000000W00000005501',
+      '1000000000W00000000001',
+      '1000000000W00000000001',
+      '1100000000W00000000011',
+      '1111111111111111111111'
+    ],
+    workers: [
+      { type: 'digger', id: 1, name: 'Jozef', color: '#38bdf8', x: 18, y: 8, energy: 92, hunger: 12, coins: 6 },
+      { type: 'hauler', id: 2, name: 'Ondrej', color: '#4ade80', x: 19, y: 8, energy: 95, hunger: 15, coins: 5 },
+      { type: 'stamper', id: 3, name: 'Tomáš', color: '#f472b6', x: 18, y: 9, energy: 94, hunger: 14, coins: 6 },
+      { type: 'smelter', id: 4, name: 'Juraj', color: '#fb7185', x: 19, y: 9, energy: 92, hunger: 12, coins: 6 }
+    ]
   }
 ];
