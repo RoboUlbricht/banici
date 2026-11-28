@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banícka 2D simulácia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: crisp-edges;
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-200 min-h-screen p-3 sm:p-6 flex flex-col items-center">
+
+  <!-- Hlavná hlavička -->
+  <header class="w-full max-w-6xl mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-stone-900 border border-stone-800 p-4 rounded-xl shadow-lg">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-amber-400 tracking-tight">Banícky mikrosvet</h1>
+      <p id="worldSubtitle" class="text-xs sm:text-sm text-stone-400">Kopáči na čelbe, behači s huntíkmi, drvenie v stupe a výkup koncentrátu</p>
+    </div>
+
+    <!-- Ovládacie prvky -->
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="worldSelect" class="px-3 py-2 bg-stone-800 text-amber-300 border border-stone-700 rounded-lg text-sm font-medium cursor-pointer focus:outline-none focus:border-amber-500"></select>
+      <button id="toggleBtn" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 active:scale-95 text-stone-950 font-semibold rounded-lg transition shadow cursor-pointer text-sm">
+        Pauza
+      </button>
+      <button id="stepBtn" class="px-3 py-2 bg-stone-800 hover:bg-stone-700 active:scale-95 text-stone-200 font-medium rounded-lg border border-stone-700 transition cursor-pointer text-sm">
+        +1 Krok
+      </button>
+      <select id="speedSelect" class="px-3 py-2 bg-stone-800 text-stone-200 border border-stone-700 rounded-lg text-sm cursor-pointer focus:outline-none focus:border-amber-500">
+        <option value="400">Pomaly</option>
+        <option value="180" selected>Normálne</option>
+        <option value="70">Rýchlo</option>
+        <option value="25">Veľmi rýchlo</option>
+      </select>
+      <button id="resetBtn" class="px-3 py-2 bg-stone-800 hover:bg-red-950/60 hover:text-red-300 text-stone-400 border border-stone-700 rounded-lg transition cursor-pointer text-sm">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Hlavný obsah: Canvas vľavo, Štatistiky a baníci vpravo -->
+  <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+    <!-- Ľavý stĺpec: Herná mapa -->
+    <div class="lg:col-span-2 flex flex-col gap-3">
+      <div class="relative bg-stone-900 border border-stone-800 rounded-xl p-2 sm:p-3 shadow-xl">
+        <!-- Horný stavový riadok nad mapou -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1 text-xs sm:text-sm">
+          <div class="flex items-center gap-2">
+            <span id="timeIcon" class="text-base">☀️</span>
+            <span id="clockText" class="font-semibold text-stone-100">Deň 1, 06:00 (Ranná zmena)</span>
+          </div>
+          <div class="text-stone-400">
+            Zásoba rudy v bani: <span id="oreReserveText" class="font-semibold text-amber-400">100%</span>
+          </div>
+        </div>
+
+        <!-- Kontajner pre responzívne plátno -->
+        <div id="canvasWrapper" class="w-full overflow-hidden rounded-lg border border-stone-700/80 bg-stone-950">
+          <canvas id="simCanvas"></canvas>
+        </div>
+
+        <!-- Schematická legenda pod mapou -->
+        <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-stone-300 px-1">
+          <div class="flex items-center gap-1.5 bg-stone-800/60 px-2 py-1.5 rounded-md">
+            <span class="w-3 h-3 rounded-sm bg-stone-700 inline-block border border-amber-500"></span>
+            <span>Štôlňa a čelba</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-stone-800/60 px-2 py-1.5 rounded-md">
+            <span class="w-3 h-3 rounded-sm bg-amber-900 inline-block border border-amber-700"></span>
+            <span>Halda hlušiny</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-stone-800/60 px-2 py-1.5 rounded-md">
+            <span class="w-3 h-3 rounded-sm bg-cyan-900 inline-block border border-cyan-400"></span>
+            <span>Stupa (drviareň)</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-stone-800/60 px-2 py-1.5 rounded-md">
+            <span class="w-3 h-3 rounded-sm bg-yellow-700 inline-block border border-yellow-400"></span>
+            <span>Výkupňa / Obchod</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pravý stĺpec: Súhrn surovín a karty baníkov -->
+    <div class="flex flex-col gap-4">
+
+      <!-- Ekonomika a zásobníky v reťazci -->
+      <div class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Materiálový tok a sklady</h2>
+        <div class="grid grid-cols-3 gap-2 text-center mb-2">
+          <div class="bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
+            <div class="text-[11px] text-stone-400">Pri štôlni</div>
+            <div id="depotPortal" class="text-sm font-bold text-stone-200 mt-0.5">0R / 0H</div>
+            <div class="text-[10px] text-stone-500">rubanina / hluš.</div>
+          </div>
+          <div class="bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
+            <div class="text-[11px] text-stone-400">V stupe</div>
+            <div id="depotStupa" class="text-sm font-bold text-cyan-300 mt-0.5">0R → 0K</div>
+            <div class="text-[10px] text-stone-500">ruda → konc.</div>
+          </div>
+          <div class="bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
+            <div class="text-[11px] text-stone-400">Predaný konc.</div>
+            <div id="statOre" class="text-sm font-bold text-amber-400 mt-0.5">0 voz.</div>
+            <div id="statCoins" class="text-[10px] text-emerald-400">0 gr.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailný zoznam baníkov -->
+      <div class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg flex-1 flex flex-col">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Profesie v revíre</h2>
+        <div id="minersContainer" class="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Krátky denník udalostí -->
+      <div class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400 mb-2">Záznam činnosti</h2>
+        <ul id="eventLog" class="text-xs text-stone-400 space-y-1 max-h-28 overflow-y-auto font-mono"></ul>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="src/constants.js"></script>
+  <script src="src/data/worldPresets.js"></script>
+  <script src="src/model/SimulationClock.js"></script>
+  <script src="src/model/MineMap.js"></script>
+  <script src="src/model/Economy.js"></script>
+  <script src="src/model/workers/Worker.js"></script>
+  <script src="src/model/workers/Digger.js"></script>
+  <script src="src/model/workers/Hauler.js"></script>
+  <script src="src/model/workers/Stamper.js"></script>
+  <script src="src/model/World.js"></script>
+  <script src="src/view/CanvasRenderer.js"></script>
+  <script src="src/view/UIPanel.js"></script>
+  <script src="src/app/SimulationApp.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
