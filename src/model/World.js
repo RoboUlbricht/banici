@@ -51,7 +51,7 @@ class World {
 
   addLog(text) {
     this.logs.unshift(`[${this.clock.formattedTime}] ${text}`);
-    if (this.logs.length > 8) {
+    if (this.logs.length > 30) {
       this.logs.pop();
     }
   }

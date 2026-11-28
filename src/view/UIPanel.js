@@ -1,5 +1,5 @@
 /**
- * Aktualizácia HTML panelov na základe aktuálneho stavu sveta.
+ * Aktualizácia HTML panelov a prepínanie záložiek na základe aktuálneho stavu sveta.
  */
 class UIPanel {
   constructor(doc = document) {
@@ -17,6 +17,32 @@ class UIPanel {
     this.statCoinsEl = doc.getElementById('statCoins');
     this.minersContainerEl = doc.getElementById('minersContainer');
     this.eventLogEl = doc.getElementById('eventLog');
+
+    this.tabButtons = Array.from(doc.querySelectorAll('[data-tab]'));
+    this.tabPanels = Array.from(doc.querySelectorAll('[data-tab-panel]'));
+    this.bindTabs();
+  }
+
+  bindTabs() {
+    for (const btn of this.tabButtons) {
+      btn.addEventListener('click', () => this.setActiveTab(btn.dataset.tab));
+    }
+  }
+
+  setActiveTab(tabName) {
+    const activeClasses = ['text-amber-400', 'border-amber-400', 'bg-stone-900'];
+    const inactiveClasses = ['text-stone-400', 'border-transparent', 'bg-stone-950/50', 'hover:text-stone-200'];
+
+    for (const btn of this.tabButtons) {
+      const isActive = btn.dataset.tab === tabName;
+      btn.setAttribute('aria-selected', String(isActive));
+      btn.classList.remove(...(isActive ? inactiveClasses : activeClasses));
+      btn.classList.add(...(isActive ? activeClasses : inactiveClasses));
+    }
+
+    for (const panel of this.tabPanels) {
+      panel.classList.toggle('hidden', panel.dataset.tabPanel !== tabName);
+    }
   }
 
   render(world) {
@@ -91,7 +117,7 @@ class UIPanel {
     `).join('');
 
     this.eventLogEl.innerHTML = logs
-      .map(l => `<li class="truncate border-b border-stone-800/60 pb-0.5">${l}</li>`)
+      .map(l => `<li class="border-b border-stone-800/60 pb-1">${l}</li>`)
       .join('');
   }
 }

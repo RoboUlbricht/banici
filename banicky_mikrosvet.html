@@ -94,48 +94,64 @@
       </div>
     </div>
 
-    <!-- Pravý stĺpec: Súhrn surovín a karty baníkov -->
-    <div class="flex flex-col gap-4">
+    <!-- Pravý stĺpec: Záložkové informačné okno -->
+    <div class="flex flex-col">
+      <div class="bg-stone-900 border border-stone-800 rounded-xl shadow-lg flex flex-col overflow-hidden flex-1">
+        <!-- Ušká záložiek -->
+        <div class="grid grid-cols-3 border-b border-stone-800 bg-stone-950/60" role="tablist">
+          <button type="button" data-tab="material" role="tab" aria-selected="true"
+            class="px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition cursor-pointer text-amber-400 border-amber-400 bg-stone-900">
+            Materiál
+          </button>
+          <button type="button" data-tab="workers" role="tab" aria-selected="false"
+            class="px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition cursor-pointer text-stone-400 border-transparent bg-stone-950/50 hover:text-stone-200">
+            Profesie
+          </button>
+          <button type="button" data-tab="log" role="tab" aria-selected="false"
+            class="px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition cursor-pointer text-stone-400 border-transparent bg-stone-950/50 hover:text-stone-200">
+            Log
+          </button>
+        </div>
 
-      <!-- Ekonomika a zásobníky v reťazci -->
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Materiálový tok a sklady</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center mb-2">
-          <div class="bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
-            <div class="text-[11px] text-stone-400">Pri štôlni</div>
-            <div id="depotPortal" class="text-sm font-bold text-stone-200 mt-0.5">0R / 0H</div>
-            <div class="text-[10px] text-stone-500">rubanina / hluš.</div>
-          </div>
-          <div class="bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
-            <div class="text-[11px] text-stone-400">V stupe</div>
-            <div id="depotStupa" class="text-sm font-bold text-cyan-300 mt-0.5">0R → 0K</div>
-            <div class="text-[10px] text-stone-500">ruda → konc.</div>
-          </div>
-          <div id="smelterCard" class="hidden bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
-            <div class="text-[11px] text-stone-400">V hute</div>
-            <div id="depotSmelter" class="text-sm font-bold text-orange-400 mt-0.5">0/6K → 0M</div>
-            <div id="smelterStatus" class="text-[10px] text-stone-500">konc. → kov</div>
-          </div>
-          <div class="bg-stone-950/80 border border-stone-800 p-2 rounded-lg">
-            <div id="statOreLabel" class="text-[11px] text-stone-400">Predaný konc.</div>
-            <div id="statOre" class="text-sm font-bold text-amber-400 mt-0.5">0 voz.</div>
-            <div id="statCoins" class="text-[10px] text-emerald-400">0 gr.</div>
+        <!-- Záložka: Materiál -->
+        <div data-tab-panel="material" class="p-4">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">Materiálový tok a sklady</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="bg-stone-950/80 border border-stone-800 p-3 rounded-lg">
+              <div class="text-xs text-stone-400">Pri štôlni</div>
+              <div id="depotPortal" class="text-base font-bold text-stone-200 mt-1">0R / 0H</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">rubanina / hlušina</div>
+            </div>
+            <div class="bg-stone-950/80 border border-stone-800 p-3 rounded-lg">
+              <div class="text-xs text-stone-400">V stupe</div>
+              <div id="depotStupa" class="text-base font-bold text-cyan-300 mt-1">0R → 0K</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">ruda → koncentrát</div>
+            </div>
+            <div id="smelterCard" class="hidden bg-stone-950/80 border border-stone-800 p-3 rounded-lg">
+              <div class="text-xs text-stone-400">V hute</div>
+              <div id="depotSmelter" class="text-base font-bold text-orange-400 mt-1">0/6K → 0M</div>
+              <div id="smelterStatus" class="text-[11px] text-stone-500 mt-0.5">konc. → kov</div>
+            </div>
+            <div class="bg-stone-950/80 border border-stone-800 p-3 rounded-lg">
+              <div id="statOreLabel" class="text-xs text-stone-400">Predaný konc.</div>
+              <div id="statOre" class="text-base font-bold text-amber-400 mt-1">0 voz.</div>
+              <div id="statCoins" class="text-xs text-emerald-400 mt-0.5">0 gr.</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Detailný zoznam baníkov -->
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg flex-1 flex flex-col">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400 mb-2.5">Profesie v revíre</h2>
-        <div id="minersContainer" class="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
-      </div>
+        <!-- Záložka: Profesie -->
+        <div data-tab-panel="workers" class="hidden p-4 flex-1 flex flex-col">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">Profesie v revíre</h2>
+          <div id="minersContainer" class="flex flex-col gap-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+        </div>
 
-      <!-- Krátky denník udalostí -->
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-400 mb-2">Záznam činnosti</h2>
-        <ul id="eventLog" class="text-xs text-stone-400 space-y-1 max-h-28 overflow-y-auto font-mono"></ul>
+        <!-- Záložka: Log -->
+        <div data-tab-panel="log" class="hidden p-4 flex-1 flex flex-col">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">Záznam činnosti</h2>
+          <ul id="eventLog" class="text-xs text-stone-300 space-y-1.5 max-h-[520px] overflow-y-auto font-mono pr-1"></ul>
+        </div>
       </div>
-
     </div>
   </main>
 
