@@ -111,6 +111,9 @@ class MineMap {
   extractOreAt(x, y) {
     if (this.oreLevels[y][x] <= 0) return false;
     this.oreLevels[y][x]--;
+    if (this.oreLevels[y][x] === 0 && this.grid[y][x] === TILE.FACE) {
+      this.grid[y][x] = TILE.TUNNEL;
+    }
     return true;
   }
 

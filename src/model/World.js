@@ -75,7 +75,7 @@ class World {
       if (this.economy.mineOreLeft === 0) {
         this.addLog('Všetka ruda v revíre bola vyťažená!');
       } else {
-        this.addLog('Čelba je vyťažená, kopáč sa presúva do inej bane.');
+        this.addLog('Čelba vyťažená a zmenená na chodbu – kopáči postupujú ďalej.');
       }
     }
     return true;

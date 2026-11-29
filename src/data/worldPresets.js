@@ -227,5 +227,39 @@ const WORLD_PRESETS = [
       { type: 'smelter', id: 5, name: 'Juraj', color: '#fb7185', x: 22, y: 8, energy: 92, hunger: 12, coins: 6 },
       { type: 'lumberjack', id: 6, name: 'Ján', color: '#84cc16', x: 22, y: 8, energy: 94, hunger: 10, coins: 14 }
     ]
+  },
+  {
+    id: 'rudna-zila',
+    name: '7. Rudná žila',
+    subtitle: 'Dlhá rudná žila (max. 10 rudy na políčko) – po vyťažení sa čelba mení na chodbu',
+    maxMineOre: 72,
+    initialDepots: {
+      portalRawOre: 1,
+      portalWaste: 1,
+      stupaRawOre: 1,
+      stupaConc: 0
+    },
+    layout: [
+      '1111111111111111111111',
+      '1111111110000W00000011',
+      '1111111110000W00040001',
+      '1111111110000W00060001',
+      '1122211110000W00060001',
+      '1111222228666666660001',
+      '1111111110000W00060001',
+      '1100000000330900060001',
+      '1100000000330W00060001',
+      '1000000000000666665001',
+      '1000000000000W00000001',
+      '1000000000000W00000001',
+      '1100000000000W00000011',
+      '1111111111111111111111'
+    ],
+    workers: [
+      { type: 'digger', id: 1, name: 'Jozef', color: '#38bdf8', x: 18, y: 9, energy: 92, hunger: 12, coins: 6 },
+      { type: 'digger', id: 2, name: 'Matej', color: '#60a5fa', x: 18, y: 9, energy: 88, hunger: 18, coins: 5 },
+      { type: 'hauler', id: 3, name: 'Ondrej', color: '#4ade80', x: 18, y: 9, energy: 95, hunger: 15, coins: 5 },
+      { type: 'stamper', id: 4, name: 'Tomáš', color: '#f472b6', x: 18, y: 9, energy: 94, hunger: 14, coins: 6 }
+    ]
   }
 ];

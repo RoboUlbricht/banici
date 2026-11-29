@@ -35,6 +35,7 @@ Projekt zámerne nepoužíva bundler ani ES moduly (`import`/`export`), takže f
 4. **`revir-s-hutou`** (`22×14`) – 1 baňa (`160` rudy), stupa, huta a obchod, `4` pracovníci (vrátane hutníka).
 5. **`lesny-revir-s-milierom`** (`20×12`) – les (`36` dreva), milier, huta a obchod, `1` drevorubač.
 6. **`kompletny-revir`** (`26×16`) – prepojené bane (`200` rudy), les (`80` dreva), stupa, milier a huta spotrebúvajúca koncentrát aj uhlie, `6` pracovníkov všetkých profesií.
+7. **`rudna-zila`** (`22×14`) – súvislá `8`-políčková rudná žila (`72` rudy, `9` j./políčko), na ktorej sa vyťažené čelby postupne menia na podzemnú chodbu (`TILE.TUNNEL`), `4` pracovníci.
 
 ## Štruktúra projektu
 
